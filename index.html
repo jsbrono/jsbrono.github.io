@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jakub Bronowicki</title>
+<meta name="description" content="Jakub Bronowicki, AI/ML engineer. Agentic and LLM-based systems in production, and deep learning in PyTorch.">
+<meta property="og:title" content="Jakub Bronowicki">
+<meta property="og:description" content="AI/ML engineer. Agentic and LLM-based systems in production, and deep learning in PyTorch.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jsbrono.github.io/">
+<meta property="og:image" content="https://jsbrono.github.io/assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three linked points, the icon of the site">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/viz.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<style>
+  /* One grid for the whole page. The intro, the section labels and every entry share a left edge;
+     each entry has a narrow column of facts beside its text; the space on the right is where the
+     map card sits while reading. The page is designed at 1920px wide (a 1080p monitor): wider
+     screens show the same page scaled up, narrower ones let the layout adapt. */
+  html { font-size: max(100%, calc(100vw / 120)); }
+  .topbar {
+    position: sticky; top: 0; z-index: 10; height: 3.75rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0 1rem; background: var(--paper); border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 48rem) { .topbar { padding: 0 2.5rem; } }
+  .topbar .name { font-weight: 600; font-size: 1.3125rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .topbar nav { display: flex; gap: 0.25rem 1.25rem; font-size: 0.9375rem; flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 40rem) { .topbar nav .home-links, .topbar nav .sep { display: none !important; } .topbar nav { gap: 0.9rem; font-size: 0.875rem; flex-wrap: nowrap; } .topbar .name { font-size: 1.0625rem; } }
+
+  /* Place chips: the navigator on narrow screens. */
+  .chipbar { position: sticky; top: 3.75rem; z-index: 9; display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.55rem 1rem; background: var(--paper); border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+  .chipbar button { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; white-space: nowrap; font-size: 0.8125rem; line-height: 1; padding: 0.45rem 0.7rem; border-radius: 999px; background: var(--paper); border: 1px solid var(--rule); }
+  .chipbar button[aria-current="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); font-weight: 600; }
+  .chipbar .d { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--c); }
+  @media (min-width: 62rem) { .chipbar { display: none; } }
+
+  .main { max-width: 92rem; margin: 0 auto; padding: 2.5rem 1rem 30vh; }
+  .hero { display: grid; gap: 2rem; margin-bottom: 4rem; }
+  .intro h1 { font-size: clamp(2.75rem, 6vw, 4.25rem); line-height: 1.02; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 1.5rem; }
+  .intro .lede { font-size: 1.375rem; line-height: 1.5; margin: 0 0 1.5rem; max-width: 38rem; }
+  .intro .edu { font-size: 1rem; color: var(--muted); margin: 0; max-width: 38rem; }
+  .intro .edu b { color: var(--ink); font-weight: 600; }
+
+  .maphead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+  .maphead h2 { margin: 0; padding: 0; border: 0; font-size: 1.375rem; }
+  .search { position: relative; }
+  .search input { width: 15rem; font: inherit; font-size: 0.875rem; color: var(--ink); background: var(--plate); border: 1px solid var(--rule); border-radius: 999px; padding: 0.4rem 0.9rem; }
+  .search input::placeholder { color: var(--muted); opacity: 1; }
+  .search input:focus-visible { outline: 2px solid var(--link); outline-offset: 0; border-color: transparent; }
+  .mapbox { position: relative; height: min(30rem, 70vw); }
+  .mapbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .navmap { display: block; touch-action: manipulation; }
+  .mapcap { font-size: 0.875rem; color: var(--muted); margin: 0.6rem 0 0; max-width: 36rem; }
+  .results { margin-top: 0.75rem; font-size: 0.9375rem; }
+  .results ol { list-style: none; margin: 0; padding: 0; }
+  .results button { display: flex; width: 100%; gap: 0.6rem; align-items: baseline; text-align: left; background: none; border: 0; border-top: 1px solid var(--rule); padding: 0.4rem 0.3rem; cursor: pointer; }
+  .results li:first-child button { border-top: 0; }
+  .results button:hover { background: var(--plate); }
+  .results .n { color: var(--link); font-weight: 600; width: 1rem; flex: none; }
+  .results .g { color: var(--muted); font-size: 0.8125rem; margin-left: auto; }
+  .results .note { color: var(--muted); font-size: 0.8125rem; margin: 0.4rem 0 0; }
+
+  /* A point's text, shown beside the pointer while hovering the map. */
+  /* Hovering a point: its bullet point in a box under the big map (floating over the caption, so the
+     page never moves) or in the card's header, so nothing covers the point's lines. */
+  .readout { position: absolute; z-index: 5; font-size: 0.875rem; line-height: 1.5; }
+  .readout, .card .cardout { color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 0.5rem; padding: 0.55rem 0.75rem; box-shadow: 0 0.25rem 0.9rem rgba(15, 25, 45, 0.08); }
+  .readout b, .card .cardout b { display: block; margin-bottom: 0.15rem; color: var(--ink); }
+  .readout b i, .card .cardout b i { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c); margin-right: 0.4rem; vertical-align: 0.1em; }
+  .readout .sub { display: inline-block; white-space: nowrap; margin-left: 0.4rem; color: var(--muted); font-style: italic; font-size: 0.75rem; }
+  .card .cardout { margin-top: 0.35rem; font-size: 0.8125rem; line-height: 1.45; }
+  .readout[hidden], .card .cardout[hidden], .card .hd[hidden] { display: none; }
+  .card .rows button.hov { font-weight: 700; }
+
+  section.block { margin-bottom: 5rem; }
+  .entries { display: grid; gap: 4rem; }
+  .entry { scroll-margin-top: 5.5rem; display: grid; gap: 0.5rem 3rem; }
+  .entry h3 { font-size: 1.875rem; line-height: 1.2; letter-spacing: -0.01em; font-weight: 600; margin: 0 0 0.4rem; }
+  .entry .lead { font-size: 1.3125rem; line-height: 1.5; font-style: italic; color: color-mix(in srgb, var(--ink) 80%, var(--muted)); margin: 0 0 1.25rem; max-width: 38rem; }
+  .side { font-size: 0.9375rem; line-height: 1.5; }
+  .side .when { color: var(--muted); margin: 0 0 0.2rem; }
+  .side .role { font-style: italic; margin: 0 0 1rem; }
+  .side dl { margin: 0; display: grid; gap: 0.6rem; }
+  .side dt { font-size: 1.0625rem; letter-spacing: 0.04em; font-variant: all-small-caps; color: var(--muted); }
+  .side dd { margin: 0.1rem 0 0; }
+  .side .links { flex-direction: column; gap: 0.15rem; }
+  .side .stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+
+  /* Key numbers, set large. */
+
+  /* One bullet per point on the map. */
+  .points { list-style: none; margin: 0; padding: 0; max-width: 38rem; display: grid; gap: 0.55rem; }
+  .points li { position: relative; padding: 0.2rem 0.5rem 0.2rem 1.25rem; margin-left: -0.5rem; line-height: 1.55; border-radius: 0.4rem; scroll-margin-top: 40vh; }
+  .points li::before { content: ""; position: absolute; left: 0.4rem; top: calc(0.2rem + 0.8em); width: 0.5625rem; height: 1.5px; background: color-mix(in srgb, var(--muted) 75%, var(--paper)); }
+  .points b { font-weight: 600; }
+  .points li.flash { animation: flash 1.8s ease-out; }
+  .points li.lit { background: color-mix(in srgb, var(--dot) 10%, transparent); }
+  /* Each entry ends with one figure, across the facts column and the text. */
+  .entry > .viz-fig { grid-column: 1 / -1; min-width: 0; }
+
+  footer { border-top: 1px solid var(--rule); padding-top: 1.5rem; color: var(--muted); font-size: 0.9375rem; }
+  footer p { margin: 0 0 0.35rem; }
+
+  @media (min-width: 62rem) {
+    .main { padding: 2rem 2.5rem 40vh 6rem; }
+    .topbar { padding: 0 max(2.5rem, calc((100vw - 92rem) / 2 + 2.5rem)); }
+    .hero { grid-template-columns: minmax(0, 38rem) minmax(0, 40rem); justify-content: space-between; align-items: start; gap: 4rem; margin-bottom: 6rem; }
+    .hero { align-items: center; }   /* the intro sits level with the middle of the map */
+    .entry, .block-head { grid-template-columns: 13rem minmax(0, 40rem); }
+    .block-head { display: grid; gap: 3rem; }
+    .block-head .section-h { grid-column: 1 / -1; }
+    .side { padding-top: 0.6rem; }
+    footer { margin-left: calc(var(--shift) + 16rem); max-width: 40rem; }
+    /* The 40rem text column is centred on the screen, with the facts column hanging to its left,
+       but never pushed so far right that it runs under the map card (25rem wide, 1.5rem from the
+       edge, with a 5rem gap). */
+    .main { --shift: max(0rem, calc(min(50vw - 36rem, 100vw - 87.5rem) - max(0rem, (100vw - 92rem) / 2) - 6rem)); }
+    section.block { margin-left: var(--shift); }
+  }
+  @media (max-width: 61.99rem) {
+    .entry { scroll-margin-top: 7.5rem; gap: 0; }
+    .entry .body { display: contents; }
+    .entry h3 { order: -2; }
+    .side { order: -1; margin-bottom: 1.25rem; padding: 0.75rem 1rem; background: var(--plate); border-radius: 0.6rem; }
+    .side .role { margin-bottom: 0.6rem; }
+    .side dl { grid-template-columns: 7rem 1fr; gap: 0.3rem 1rem; }
+    .side dd { margin: 0; }
+  }
+
+  /* The card that follows the reading. */
+  .card { --sh: 0 0.75rem 2rem rgba(15, 25, 45, 0.16); position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 8; width: 25rem; overflow: hidden; font-size: 0.875rem; line-height: 1.4; background: var(--paper); border: 1px solid var(--rule); border-radius: 0.875rem; box-shadow: var(--sh); transition: opacity 200ms, transform 200ms; }
+  .card.off { opacity: 0; pointer-events: none; transform: translateY(1rem); }
+  .card b { color: var(--c, var(--ink)); }
+  .card .info { padding: 0.6rem 0.85rem; }
+  .card .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+  .card .k { color: var(--muted); font-size: 0.75rem; font-style: italic; }
+  .card .nm { font-weight: 600; font-size: 1rem; }
+  .card .hd { color: var(--muted); font-size: 0.8125rem; }
+  .card .mapwrap { height: 16rem; background: var(--plate); border-block: 1px solid var(--rule); }
+  .card canvas { display: block; width: 100%; height: 100%; }
+  .card button { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 0.4rem; cursor: pointer; padding: 0.3rem 0.45rem; }
+  .card button:hover { background: var(--plate); }
+  .card button:disabled { visibility: hidden; }
+  .card [data-hide] { font-size: 1.1rem; line-height: 1; width: 1.9rem; height: 1.9rem; padding: 0; display: grid; place-items: center; color: var(--muted); }
+  .card .rows { padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--rule); max-height: 11rem; overflow-y: auto; }
+  .card .rows button { display: flex; gap: 0.5rem; align-items: baseline; width: 100%; text-align: left; }
+  .card .rows i { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none; background: var(--c); }
+  .card .navrow { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0.4rem; font-size: 0.8125rem; }
+  .card .navrow button { color: var(--muted); max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .dot { display: none; }
+  .card.tucked { width: 3rem; height: 3rem; border-radius: 50%; }
+  .card.tucked > :not(.dot) { display: none; }
+  .card.tucked .dot { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border-radius: 50%; background: var(--c); color: var(--paper); box-shadow: inset 0 0 0 0.3rem var(--paper); }
+  .card.tucked .dot:hover { background: var(--c); transform: scale(1.06); }
+  .card .dot svg { width: 1.25rem; height: 1.25rem; }
+  @media (max-width: 61.99rem) { .card { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .points li.flash { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="name" href="#top">Jakub Bronowicki</a>
+  <nav aria-label="Site">
+    <span class="home-links" style="display:contents"><a href="#work">Work</a><a href="#projects">Projects</a></span>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="https://github.com/jsbrono">GitHub</a>
+    <a href="https://www.linkedin.com/in/jakub-bronowicki/">LinkedIn</a>
+    <a href="mailto:jakub.bronowicki03@gmail.com">Email</a>
+  </nav>
+</header>
+<nav class="chipbar" id="chips" aria-label="Places"></nav>
+
+<div class="main" id="top">
+  <div class="hero">
+    <div class="intro" id="intro">
+      <h1>Jakub Bronowicki</h1>
+      <p class="lede">I’m an AI/ML engineer. Currently, I work predominantly on making and refining agentic and LLM-based systems, taking them from ideation to production. I have a background in building deep learning systems using PyTorch, and I continue to do so in my spare time and occasionally at work.</p>
+      <p class="edu"><b>First-class BSc in Computer Science and Artificial Intelligence</b>, University of Bath, 2021 to 2025 (81.7%).</p>
+    </div>
+    <div class="hero-map" id="hero-map">
+      <div class="maphead"><h2 class="section-h">Map of my work</h2>
+        <div class="search"><label for="q" class="sr-only">Search the map</label><input id="q" type="search" placeholder="Search the map" autocomplete="off" spellcheck="false"></div></div>
+      <div class="mapbox"><canvas class="navmap" id="heromap" role="img" aria-label="Map of my work: every bullet point on this page, with similar work close together."></canvas></div>
+      <div class="results" id="results" aria-live="polite"></div>
+      <p class="mapcap">Every bullet point on this page, laid out so that similar work sits close together. Hover a point to read it, or click it to jump there.</p>
+    </div>
+  </div>
+
+  <section class="block" aria-labelledby="work">
+    <div class="block-head"><h2 class="section-h" id="work">Work</h2></div>
+    <div class="entries">
+      <article class="entry" id="buchanan" data-group="buchanan" style="--dot: var(--g-buchanan)">
+        <div class="side">
+          <p class="when">Apr 2026 – now</p>
+          <p class="role">AI Engineer Associate</p>
+          <dl>
+            <dt>Team</dt><dd>Solo · team of 2</dd>
+            <dt>Stack</dt><dd><ul class="stack"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Azure OpenAI and Gemini</li><li>Terraform</li><li>GitHub Actions</li></ul></dd>
+            <dt>Code</dt><dd>Private</dd>
+          </dl>
+        </div>
+        <div class="body">
+          <h3>Buchanan</h3>
+          <p class="lead">A specialist US legal recruitment firm. I joined a two-person engineering team and take each project from design to production myself.</p>
+          <ul class="points">
+            <li id="p-platform" data-item="platform"><b>LLM search platform.</b> A production platform for natural-language search over the company's live data, built on a multi-stage LLM reasoning pipeline. Used daily by about 50 people.</li>
+            <li id="p-matching" data-item="matching"><b>Retrieval and matching.</b> Matches unstructured documents against structured records: embeddings retrieve the closest, then an LLM checks each against its requirements, backing every verdict with a quote that code verifies. About 95% precision on a labelled evaluation set.</li>
+            <li id="p-ranking" data-item="ranking"><b>Large-scale ranking.</b> Ranks nearly a million records merged from three sources by entity resolution. Hybrid keyword and embedding search narrows the field, a decision model scores each result, and statistical models trained on historical outcomes predict each one's likely outcome.</li>
+            <li id="p-assistant" data-item="assistant"><b>AI assistant.</b> An agent that answers questions from the company's databases and internal documents, using tools for search-based RAG and read-only text-to-SQL. Changes it proposes are made only after a person approves them.</li>
+            <li id="p-voice" data-item="voice"><b>Real-time voice agent.</b> Holds natural phone conversations end to end, combining streaming speech recognition, LLM reasoning and speech synthesis, with turn-taking and interruptions.</li>
+            <li id="p-infra" data-item="infra"><b>Production infrastructure.</b> Migrated production services from GCP to Azure with Terraform and CI/CD, with spend caps, monitoring and thorough automated testing across every system.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="entry" id="innovative" data-group="innovative" style="--dot: var(--g-innovative)">
+        <div class="side">
+          <p class="when">2023 – 2024</p>
+          <p class="role">Data Scientist, year-long placement</p>
+          <dl>
+            <dt>Team</dt><dd>Solo · team of 6</dd>
+            <dt>Stack</dt><dd><ul class="stack"><li>Python</li><li>C and C++</li><li>SQL</li><li>PyTorch</li><li>scikit-learn</li><li>ONNX</li></ul></dd>
+            <dt>Code</dt><dd>Private</dd>
+          </dl>
+        </div>
+        <div class="body">
+          <h3>Innovative Technology</h3>
+          <p class="lead">A manufacturer of cash-handling machines. I built machine learning solutions that check whether a banknote or coin is genuine, and which one it is.</p>
+          <ul class="points">
+            <li id="p-banknotes" data-item="banknotes"><b>Faster rollout for new banknotes.</b> Redesigned the banknote authentication approach so a new note needs only a handful of samples instead of hundreds, cutting data collection for a new currency by over 95% while keeping over 99% accuracy.</li>
+            <li id="p-pipelines" data-item="pipelines"><b>Training at scale.</b> End-to-end training pipelines, including custom data loading, for more than 10 million samples on GPUs.</li>
+            <li id="p-lowcost" data-item="lowcost"><b>Models for low-cost machines.</b> Built lighter machine learning solutions in C and C++ for cheaper machines that couldn't run the larger models.</li>
+            <li id="p-oneshot" data-item="oneshot"><b>Fixing a counterfeit check.</b> Redesigned and fixed a statistical check on banknotes. It went from catching almost no fakes to catching the large majority.</li>
+            <li id="p-edge" data-item="edge"><b>Running on a microcontroller.</b> Exported and quantised models to test them on a small embedded chip.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="projects">
+    <div class="block-head"><h2 class="section-h" id="projects">Projects</h2></div>
+    <div class="entries">
+      <article class="entry" id="cvit" data-group="cvit" style="--dot: var(--g-cvit)">
+        <div class="side">
+          <p class="when">2024 – 2025</p>
+          <p class="role">Dissertation, University of Bath</p>
+          <dl>
+            <dt>Team</dt><dd>Solo</dd>
+            <dt>Stack</dt><dd><ul class="stack"><li>Python</li><li>PyTorch</li><li>MLflow</li><li>pytest</li><li>GitHub Actions</li></ul></dd>
+            <dt>Code</dt><dd><ul class="links"><li><a href="https://github.com/jsbrono/CViT">GitHub</a></li><li><a href="https://github.com/jsbrono/CViT/blob/main/docs/dissertation.pdf">Dissertation (PDF)</a></li></ul></dd>
+          </dl>
+        </div>
+        <div class="body">
+          <h3>Complex-valued vision transformer</h3>
+          <p class="lead">A vision transformer that works in complex numbers from the first layer to the last, and the question of how attention should score them.</p>
+          <ul class="points">
+            <li id="p-cvit" data-item="cvit"><b>Complex-valued from end to end.</b> A vision transformer whose parameters are complex numbers that get processed by functions in the complex plane. Compared against a standard real-valued ViT of the same shape, while using slightly fewer parameters (5.05M vs 5.28M) and less memory.</li>
+            <li id="p-complexlayers" data-item="complexlayers"><b>Complex layers and normalisation.</b> Images are real, so a convolutional stem turns each patch into a complex-valued token. I wrote the complex layers, activations, complex initialisation and a whitening layer norm over the real and imaginary parts.</li>
+            <li id="p-attentionscore" data-item="attentionscore"><b>Attention between complex numbers.</b> Softmax needs real numbers, but using a dot product between a complex key and query would produce a complex number. I compared keeping the real part, taking the magnitude, and a small learned layer that reads both parts, phase included.</li>
+            <li id="p-rollout" data-item="rollout"><b>Attention rollout.</b> To show where the model is 'looking' when making its judgement, attention maps are multiplied through its layers. This shows both the difference between what the networks learn at different depths, and how two models compare to each other.</li>
+            <li id="p-cvitresults" data-item="cvitresults"><b>Results on CIFAR-10.</b> The CViT achieved 81% accuracy against 79% on CIFAR-10, whilst using heavy augmentations. Without augmentation it overfit and lost, 72% against 75%. The cost is training time, with each epoch taking about three times as long.</li>
+          </ul>
+        </div>
+        <figure class="viz-fig" data-viz="cvit" style="--c: var(--g-cvit)">
+          <div class="viz">
+            <div class="fighead"><b>Where each model looks: attention rollout on ten test images</b></div>
+            <div data-el="attn"><p class="attn-wait">Loading…</p></div>
+          </div>
+          <figcaption>Each column is one test image, with where each model looks when classifying it: brighter means more attention. Drag the slider to see the attention build up through the layers.</figcaption>
+        </figure>
+      </article>
+
+      <article class="entry" id="face" data-group="face" style="--dot: var(--g-face)">
+        <div class="side">
+          <p class="when">2025</p>
+          <p class="role">Personal project</p>
+          <dl>
+            <dt>Team</dt><dd>Solo</dd>
+            <dt>Stack</dt><dd><ul class="stack"><li>Python</li><li>PyTorch</li><li>MLflow</li><li>pytest</li><li>GitHub Actions</li></ul></dd>
+            <dt>Code</dt><dd><ul class="links"><li><a href="https://github.com/jsbrono/few-shot-face-verification">GitHub</a></li></ul></dd>
+          </dl>
+        </div>
+        <div class="body">
+          <h3>Few-shot face verification</h3>
+          <p class="lead">Given one or more photos of a person's face and a new photo, how well can we tell if it is the same person? I built a few different models using different techniques and approaches.</p>
+          <ul class="points">
+            <li id="p-face" data-item="face"><b>Siamese networks.</b> A network produces 128-dimensional embeddings of photos, such that photos of the same person produce similar embeddings, and thus land closer together. Trained on CASIA-WebFace.</li>
+            <li id="p-triplet" data-item="triplet"><b>Metric learning.</b> Compared contrastive loss and triplet loss with hard mined triplets, which uses each photo's hardest same-person and different-person examples during training.</li>
+            <li id="p-references" data-item="references"><b>Reference photos and verification heads.</b> Every model takes one to five reference photos, and can combine and use those photos in different ways, then decides with either cosine similarity or a learned MLP head.</li>
+            <li id="p-lfw" data-item="lfw"><b>Evaluation on LFW.</b> Tested on the LFW benchmark's standard 10-fold protocol, with every threshold chosen on held-out folds, so no result is tuned on the data it's measured on.</li>
+            <li id="p-faceresults" data-item="faceresults"><b>Results on LFW.</b> 91.7% accuracy on LFW with triplet loss. At 1% false accepts it verifies 69% of genuine pairs, against about a quarter for the other models. Going from one reference photo to five lifts ROC AUC from 0.966 to 0.990, and a small CNN trained from scratch came within a point of the pretrained ResNet-18 (84.3% vs 85.3%, contrastive loss) with 100 times fewer parameters.</li>
+          </ul>
+        </div>
+        <figure class="viz-fig" data-viz="face" style="--c: var(--g-face)">
+          <div class="viz">
+            <div class="fighead"><b>Face embeddings of 24 unseen people, projected to 2D with t-SNE</b>
+              <span class="seg" role="group" aria-label="Model"><button type="button" data-model="resnet18-triplet" aria-pressed="true">Triplet loss</button><button type="button" data-model="resnet18-contrastive" aria-pressed="false">Contrastive loss</button></span></div>
+            <div class="exwrap"><canvas data-el="explorer" height="560" role="img" aria-label="Photos of 24 people placed by their embeddings; photos of the same person cluster together."></canvas><div class="ftip" data-el="ftip"><canvas data-el="ftipimg" width="144" height="144"></canvas><div data-el="ftipname"></div></div></div>
+            <div class="stats" data-el="explorer-stats"></div>
+          </div>
+          <figcaption>Each photo is placed by the network's embedding, so photos of the same person should cluster together. Hover a photo to see who it is, or switch the loss to compare the two models.</figcaption>
+        </figure>
+      </article>
+
+      <article class="entry" id="rl" data-group="rl" style="--dot: var(--g-rl)">
+        <div class="side">
+          <p class="when">2024</p>
+          <p class="role">University team project</p>
+          <dl>
+            <dt>Team</dt><dd>Lead · team of 6</dd>
+            <dt>Stack</dt><dd><ul class="stack"><li>Python</li><li>PyTorch</li><li>Gymnasium</li><li>MuJoCo</li><li>MLflow</li><li>GitHub Actions</li></ul></dd>
+            <dt>Code</dt><dd><ul class="links"><li><a href="https://github.com/jsbrono/rl-locomotion">GitHub</a></li></ul></dd>
+          </dl>
+        </div>
+        <div class="body">
+          <h3>Teaching simulated robots how to walk</h3>
+          <p class="lead">A comparison of how robots learn to walk using three different deep reinforcement learning algorithms. They start off making random movements, and get rewarded by picking movements that move them forward.</p>
+          <ul class="points">
+            <li id="p-rlrobots" data-item="rlrobots"><b>Two robots.</b> A four-legged Ant with 8 joints and a Humanoid with 17, both rewarded for moving forward without falling over. The Humanoid is the harder test, with twice as many joints to coordinate and a body that falls easily.</li>
+            <li id="p-sac" data-item="sac"><b>SAC, TD3 and PPO.</b> Each algorithm differs in how they implement and balance out two principal reinforcement learning ideas. Whether to make the move that they think is best (exploitation), or whether to try something new and see where it leads (exploration).</li>
+            <li id="p-rlppo" data-item="rlppo"><b>Making PPO learn.</b> With its paper's settings, PPO collapsed on the Ant and failed to walk on one Humanoid run. Tracing it to oversized updates and retuning made every run walk.</li>
+            <li id="p-rlresults" data-item="rlresults"><b>Results: TD3 vs SAC vs PPO.</b> On the Ant, TD3 finished well ahead: 4,847 against SAC's 3,705 and PPO's 2,453, and its worst run beat SAC's best. On the Humanoid all three ended within about 150 of each other (TD3 5,108, SAC 5,002, PPO 4,953). The best Ant covers 56 m in 12 seconds.</li>
+          </ul>
+        </div>
+        <figure class="viz-fig" data-viz="rl" style="--c: var(--g-rl)">
+          <div class="viz">
+            <div class="fighead"><b>Watch it learn: the same agent at every stage of training</b>
+              <span style="display:inline-flex;gap:0.5rem;flex-wrap:wrap"><span class="seg" role="group" aria-label="Robot" data-el="robots"><button type="button" data-r="ant" aria-pressed="true">Ant</button><button type="button" data-r="humanoid" aria-pressed="false">Humanoid</button></span>
+              <span class="seg" role="group" aria-label="Algorithm" data-el="algos"><button type="button" data-a="sac" aria-pressed="true">SAC</button><button type="button" data-a="td3" aria-pressed="false">TD3</button><button type="button" data-a="ppo" aria-pressed="false">PPO</button></span></span></div>
+            <div data-el="stage"><div class="hud" data-el="hud"></div><span class="flag" data-el="flag">Fell over</span><button type="button" class="play" data-el="play">Pause</button><div class="wait" data-el="wait">Loading…</div></div>
+            <div class="scrub"><label class="sr-only" for="rl-snap">Training step</label><input type="range" id="rl-snap" data-el="snap" min="0" max="0" value="0" step="1"></div>
+            <canvas data-el="curve" role="img" aria-label="Evaluation return over training, with the chosen snapshot marked."></canvas>
+          </div>
+          <figcaption>Pick a robot and an algorithm, then drag the slider or click the curve to watch the agent at that point in training. Each line is the average of three training runs; the shaded band spans the worst and best run.</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p>Get in touch at <a href="mailto:jakub.bronowicki03@gmail.com">jakub.bronowicki03@gmail.com</a> or on <a href="https://www.linkedin.com/in/jakub-bronowicki/">LinkedIn</a>.</p>
+    <p>Last updated December 2026.</p>
+  </footer>
+</div>
+
+
+<aside class="card off" id="card" aria-label="Where you are on the map of my work">
+  <button type="button" class="dot" data-show aria-label="Show the map" title="Show the map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 14 9 6l6 3-10 5Z"/><circle cx="5" cy="14" r="2" fill="currentColor"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="9" r="2" fill="currentColor"/></svg></button>
+  <div class="info">
+    <div class="head"><div><div class="k" data-f="pos"></div><div class="nm" data-f="label"></div></div><button type="button" data-hide aria-label="Hide the map" title="Hide the map">×</button></div>
+    <div class="hd" data-f="head"></div>
+    <div class="cardout" data-f="out" hidden></div>
+  </div>
+  <div class="mapwrap"><canvas data-map role="img" aria-label="The map of my work, with the place you are reading highlighted. Click a point to go to it."></canvas></div>
+  <div class="rows" data-f="rows"></div>
+  <div class="navrow"><button type="button" data-f="prev"></button><button type="button" data-f="next"></button></div>
+</aside>
+
+<script src="assets/map-data.js"></script>
+<script type="module">
+import { createNavigator } from "./assets/navigator.js";
+import { createSearch } from "./assets/contour-map.js";
+
+const data = window.MAP_DATA;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const params = new URLSearchParams(location.search);
+const { items, groups } = data;
+const GROUPS = Object.keys(groups);
+const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const entries = [...document.querySelectorAll(".entry[data-group]")];
+const ORDER = [...new Set(entries.map((e) => e.dataset.group))];
+
+// --- the maps: beside the intro, and in the card --------------------------------------------------
+const card = $("card");
+const hero = createNavigator($("heromap"), { data, keyNames: false });
+const mini = createNavigator(card.querySelector("[data-map]"), { data, mini: true, placeNames: true, itemNames: false, fs: 11 });   // the list below the map names every point
+const navs = [hero, mini];
+navs.forEach((n) => n.on("select", (it) => goToItem(it.id)).on("group", goTo));
+
+// Hovering a point shows its bullet point in a box (under the big map, or in the card's header) and
+// lights the bullet on the page. The box never covers the map, so the point's lines stay visible.
+let litLi = null;
+const light = (id) => { if (litLi) litLi.classList.remove("lit"); litLi = id ? $(`p-${id}`) : null; if (litLi) litLi.classList.add("lit"); };
+const cap = document.querySelector(".mapcap");
+const readout = document.createElement("div");
+readout.className = "readout"; readout.hidden = true;
+cap.parentNode.style.position = "relative"; cap.parentNode.appendChild(readout);
+const cardHead = card.querySelector('[data-f="head"]'), cardOut = card.querySelector('[data-f="out"]');
+const rowsOf = () => card.querySelectorAll(".rows button");
+navs.forEach((n) => n.on("hover", (h) => {
+  if (!h) {
+    light(null);
+    readout.hidden = true; cap.style.visibility = "";
+    cardOut.hidden = true; cardHead.hidden = false;
+    rowsOf().forEach((b) => b.classList.remove("hov"));
+    return;
+  }
+  const it = h.item, title = `<b><i></i>${esc(it.title)}</b>`;
+  light(it.id);
+  if (n === hero) {
+    readout.style.setProperty("--c", `var(--g-${it.group})`);
+    readout.innerHTML = `${title}${esc(it.text)}<span class="sub">${esc(groups[it.group].label)} · click to go to it</span>`;
+    // Over the caption and the space below it, as wide as the map.
+    readout.style.top = `${cap.offsetTop - 25}px`;
+    readout.style.left = `${cap.offsetLeft - 12}px`;
+    readout.style.width = `${cap.parentNode.clientWidth - cap.offsetLeft + 12}px`;
+    readout.hidden = false; cap.style.visibility = "hidden";
+  } else {
+    cardOut.style.setProperty("--c", `var(--g-${it.group})`);
+    cardOut.innerHTML = `${title}${esc(it.text)}`;
+    cardOut.hidden = false; cardHead.hidden = true;
+    rowsOf().forEach((b) => b.classList.toggle("hov", b.dataset.item === it.id));
+  }
+}));
+
+// --- chips (narrow screens) ---------------------------------------------------------------------
+$("chips").innerHTML = GROUPS.map((g) => `<button type="button" data-group="${g}" style="--c:var(--g-${g})"><span class="d"></span>${esc(groups[g].label)}</button>`).join("");
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) goTo(b.dataset.group); });
+
+// --- the card -------------------------------------------------------------------------------------
+// The card only ever shows one of the places, never the whole map.
+function fillCard(g) {
+  const f = (k) => card.querySelector(`[data-f="${k}"]`);
+  const n = ORDER.indexOf(g), prev = ORDER[n - 1], next = ORDER[n + 1];
+  card.style.setProperty("--c", `var(--g-${g})`);
+  f("pos").textContent = `Place ${n + 1} of ${ORDER.length}`;
+  f("label").innerHTML = `<b>${esc(groups[g].label)}</b>`;
+  f("head").textContent = groups[g].headline;
+  f("rows").innerHTML = items.filter((i) => i.group === g).map((i) => `<button type="button" data-item="${i.id}"><i></i>${esc(i.title)}</button>`).join("");
+  f("prev").disabled = !prev; f("prev").dataset.go = prev || ""; f("prev").textContent = prev ? "← " + groups[prev].label : "";
+  f("next").disabled = !next; f("next").dataset.go = next || ""; f("next").textContent = next ? groups[next].label + " →" : "";
+  const dot = card.querySelector(".dot"), say = `Show the map (reading ${groups[g].label})`;
+  dot.title = say; dot.setAttribute("aria-label", say);
+}
+mini.setFocus(ORDER[0]); fillCard(ORDER[0]);
+let tucked = false;
+try { tucked = localStorage.getItem("card-hidden") === "1"; } catch {}
+// Where there is no room for the card beside the text (most laptop screens), it starts as the dot so it
+// never covers what is being read; opening it there is the reader's choice.
+let opened = false;
+function fitCard() {
+  const textRight = Math.max(...[...document.querySelectorAll(".points")].map((p) => p.getBoundingClientRect().right));
+  const tight = innerWidth - textRight < 25 * 16 + 48;   // the card's width plus its margins
+  card.classList.toggle("tucked", tucked || (tight && !opened));
+}
+const tuck = (t) => { tucked = t; opened = !t; fitCard(); try { localStorage.setItem("card-hidden", t ? "1" : "0"); } catch {} };
+fitCard();
+addEventListener("resize", fitCard);
+card.addEventListener("click", (e) => {
+  if (e.target.closest("[data-hide]")) return tuck(true);
+  if (e.target.closest("[data-show]")) return tuck(false);
+  const it = e.target.closest("[data-item]");
+  if (it) return goToItem(it.dataset.item);
+  const b = e.target.closest("[data-go]");
+  if (b && b.dataset.go) goTo(b.dataset.go);
+});
+card.addEventListener("pointerover", (e) => { const b = e.target.closest("[data-item]"); if (b) { mini.select(byId[b.dataset.item]); light(b.dataset.item); } });
+card.addEventListener("pointerleave", () => light(null));
+// The card appears once about 40% of the big map has scrolled away and a place is being read, so it
+// opens straight on that place rather than on the whole map.
+let heroInView = true;
+const showCard = () => card.classList.toggle("off", heroInView || !reading);
+new IntersectionObserver(([e]) => { heroInView = e.isIntersecting && e.intersectionRatio >= 0.6; showCard(); }, { threshold: [0, 0.6, 1] }).observe($("hero-map"));
+
+// --- following the reading ------------------------------------------------------------------------
+let reading = undefined;
+function setReading(g) {
+  if (g === reading) return;
+  reading = g;
+  hero.setFocus(g);
+  // Above the first place the card just hides, still on the last place while it fades out.
+  if (g) { mini.setFocus(g); fillCard(g); }
+  showCard();
+  document.querySelectorAll("#chips button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.group === g)));
+  const cur = $("chips").querySelector('[aria-current="true"]');
+  if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+let ticking = false;
+function spy() {
+  ticking = false;
+  const line = innerHeight * 0.4;
+  let g = null;
+  for (const el of entries) if (el.getBoundingClientRect().top <= line) g = el.dataset.group;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) g = entries.at(-1).dataset.group;
+  setReading(g);
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+addEventListener("resize", spy);
+spy();
+
+function goTo(g) {
+  $(g).scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
+  setReading(g);
+}
+// A point goes to its own bullet, which flashes; the maps show its most similar work.
+function goToItem(id) {
+  const li = $(`p-${id}`);
+  if (!li) return;
+  li.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
+  li.classList.remove("flash"); void li.offsetWidth; li.classList.add("flash");
+  setReading(byId[id].group);
+  navs.forEach((n) => n.select(byId[id]));
+  history.replaceState(null, "", `#p-${id}`);
+}
+
+// --- the figures: each one's code and data load as it comes near the screen ------------------------
+const vizIO = new IntersectionObserver((seen) => seen.forEach((e) => {
+  if (!e.isIntersecting) return;
+  vizIO.unobserve(e.target);
+  const root = e.target.querySelector(".viz");
+  import(`./assets/viz/${e.target.dataset.viz}.js`).then((m) => m.default(root)).catch((err) => {
+    console.error(err);
+    root.innerHTML = `<p class="viz-failed">This figure could not be loaded.</p>`;
+  });
+}), { rootMargin: "800px 0px" });
+document.querySelectorAll("[data-viz]").forEach((f) => vizIO.observe(f));
+
+// --- search: marks the big map, lists the best five -----------------------------------------------
+const search = createSearch(data);
+const results = $("results");
+async function runSearch(text) {
+  if (!text) { results.innerHTML = ""; hero.setScores(null); return; }
+  results.innerHTML = `<p class="note">Searching…</p>`;
+  const scores = await search.score(text);
+  if ($("q").value.trim() !== text) return;
+  hero.setScores(scores);
+  const ranked = items.map((it, n) => [it, scores[n]]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  results.innerHTML = `<ol>${ranked.map(([it], r) => `<li><button type="button" data-item="${it.id}"><span class="n">${r + 1}</span><span>${esc(it.title)}</span><span class="g">${esc(groups[it.group].label)}</span></button></li>`).join("")}</ol>`;
+}
+results.addEventListener("click", (e) => { const b = e.target.closest("button[data-item]"); if (b) goToItem(b.dataset.item); });
+let timer = null;
+$("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => runSearch($("q").value.trim()), 300); });
+$("q").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("q").value = ""; runSearch(""); } });
+if (params.get("q")) { $("q").value = params.get("q"); runSearch(params.get("q")); }
+</script>
+</body>
+</html>

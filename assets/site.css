@@ -1,0 +1,64 @@
+/* Colours, type and base styles for the site. */
+:root {
+  --paper: #edf0f5;
+  --plate: #e4e9f0;
+  --ink: #1b2433;
+  --muted: #586274;
+  --rule: #c6cedb;
+  --link: #3443c9;
+  --glow: 52, 67, 201;
+  --survey: #7d8a86;
+  --dim: #aab2be;
+  --g-buchanan: #2d6a9f;
+  --g-innovative: #12827a;
+  --g-cvit: #a8407f;
+  --g-face: #b0640c;
+  --g-rl: #4d7f22;
+  --g-bath: #77705f;
+  --font: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131823;
+    --plate: #182030;
+    --ink: #e2e7ef;
+    --muted: #98a2b4;
+    --rule: #2f3847;
+    --link: #9aa6ff;
+    --glow: 140, 155, 255;
+    --survey: #7f8f8b;
+    --dim: #3d4657;
+    --g-buchanan: #7fb3e3;
+    --g-innovative: #5cc8bf;
+    --g-cvit: #e08cc0;
+    --g-face: #eaa652;
+    --g-rl: #9ccf73;
+    --g-bath: #b9b09d;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.1875rem/1.6 var(--font); font-optical-sizing: auto; }
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+button { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Entries */
+.section-h { font-size: 2.875rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); margin: 0 0 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--ink); }
+.entries { display: grid; gap: 2.75rem; }
+.entry { scroll-margin-top: 5rem; }
+.entry h3 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; font-weight: 700; margin: 0 0 0.25rem; }
+.entry p { margin: 0 0 0.75rem; max-width: 40rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+@keyframes flash { from { background: color-mix(in srgb, var(--dot) 16%, transparent); } to { background: transparent; } }
+
+/* The top bar's divider between the page's links and the outside ones. */
+.topbar nav .sep { width: 1px; background: var(--rule); align-self: stretch; }
+@media (max-width: 40rem) { .topbar nav .home-links, .topbar nav .sep { display: none; } }
+h2[id], h3[id], p[id], figure[id] { scroll-margin-top: 5rem; }
